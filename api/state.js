@@ -9,6 +9,9 @@ const CUSTOM_PREFIX = `${PREFIX}custom/`;
 const OBS_PATH = `${PREFIX}obs.json`;
 
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+// "by": Meire/Kamila/Renato ou outro nome digitado — texto curto sanitizado.
+const validBy = (v) =>
+  typeof v === "string" ? v.replace(/[<>"'\\\u0000-\u001f]/g, "").trim().slice(0, 30) : "";
 
 const emptyState = () => ({
   items: {},
@@ -61,6 +64,7 @@ async function readState() {
         state.items[id] = {
           checked: data.checked === true,
           note: typeof data.note === "string" ? data.note : "",
+          by: data.checked === true ? validBy(data.by) : "",
         };
       }
     } else if (pathname.startsWith(CUSTOM_PREFIX)) {
@@ -114,20 +118,27 @@ export default async function handler(req, res) {
 
     if (body.type === "item" && ID_RE.test(String(body.id || ""))) {
       const path = `${ITEMS_PREFIX}${body.id}.json`;
-      // Só lê o blob deste item quando a escrita é parcial (só checked ou
-      // só note); os demais itens não são tocados.
-      let cur = { checked: false, note: "" };
-      if (typeof body.checked !== "boolean" || typeof body.note !== "string") {
-        const existing = await readOne(path);
-        if (existing) {
-          cur = {
-            checked: existing.checked === true,
-            note: typeof existing.note === "string" ? existing.note : "",
-          };
-        }
+      // Lê o blob deste item para preservar os campos não enviados
+      // (nota não apaga o "by", marcar/desmarcar não apaga a nota).
+      let cur = { checked: false, note: "", by: "" };
+      // Se o cliente manda o estado completo, não lê o blob: a leitura pode
+      // vir atrasada (consistência eventual) e ressuscitar valores antigos.
+      const complete =
+        typeof body.checked === "boolean" &&
+        typeof body.note === "string" &&
+        typeof body.by === "string";
+      const existing = complete ? null : await readOne(path);
+      if (existing) {
+        cur = {
+          checked: existing.checked === true,
+          note: typeof existing.note === "string" ? existing.note : "",
+          by: validBy(existing.by),
+        };
       }
       if (typeof body.checked === "boolean") cur.checked = body.checked;
       if (typeof body.note === "string") cur.note = body.note.slice(0, 200);
+      if (typeof body.by === "string") cur.by = validBy(body.by);
+      if (!cur.checked) cur.by = "";
       await writeJson(path, cur);
     } else if (body.type === "obs") {
       let cur = { checked: false, note: "" };
@@ -158,6 +169,7 @@ export default async function handler(req, res) {
       await writeJson(`${ITEMS_PREFIX}${id}.json`, {
         checked: false,
         note: String(body.item.note || "").slice(0, 200),
+        by: "",
       });
     } else if (body.type === "reset") {
       const blobs = await listAll(PREFIX);
