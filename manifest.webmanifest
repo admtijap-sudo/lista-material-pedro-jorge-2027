@@ -23,7 +23,7 @@
     }
   ],
   "lang": "pt-BR",
-  "name": "Lista do Pedro Jorge",
+  "name": "Lista de Material PJ",
   "orientation": "portrait",
   "prefer_related_applications": false,
   "related_applications": [
@@ -33,7 +33,7 @@
     }
   ],
   "scope": "/",
-  "short_name": "Pedro Jorge",
+  "short_name": "Lista de Material PJ",
   "start_url": "/",
   "theme_color": "#123a6d"
 }
