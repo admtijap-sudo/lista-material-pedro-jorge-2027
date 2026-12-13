@@ -25,6 +25,13 @@
   "lang": "pt-BR",
   "name": "Lista do Pedro Jorge",
   "orientation": "portrait",
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://lista-material-pedro-jorge-2027.vercel.app/manifest.webmanifest"
+    }
+  ],
   "scope": "/",
   "short_name": "Pedro Jorge",
   "start_url": "/",

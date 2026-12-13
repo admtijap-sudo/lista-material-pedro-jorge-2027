@@ -580,24 +580,73 @@ $("btnConfirmWho").onclick = () => {
 
 
 
-// PWA: registra o service worker e oferece instalar quando o navegador permite.
+// PWA: registra o service worker e oferece instalar só quando faz sentido.
+// Se o app já estiver instalado (aberto pela tela inicial ou detectado pelo
+// navegador), o botão "Instalar app" nunca aparece.
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 let deferredInstall = null;
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredInstall = e;
-  $("btnInstall").hidden = false;
+const btnInstall = $("btnInstall");
+const runningAsApp = () =>
+  ["standalone", "fullscreen", "minimal-ui"].some(
+    (mode) => window.matchMedia("(display-mode: " + mode + ")").matches
+  ) || navigator.standalone === true; // iOS Safari
+let appInstalled = runningAsApp();
+function updateInstallButton() {
+  btnInstall.hidden = appInstalled || !deferredInstall;
+}
+async function checkAlreadyInstalled() {
+  if (runningAsApp()) appInstalled = true;
+  if (!appInstalled && navigator.getInstalledRelatedApps) {
+    try {
+      const related = await navigator.getInstalledRelatedApps();
+      if (related && related.length) appInstalled = true;
+    } catch (e) { /* sem suporte: segue o fluxo normal */ }
+  }
+  if (appInstalled) deferredInstall = null;
+  updateInstallButton();
+  return appInstalled;
+}
+btnInstall.hidden = true;
+checkAlreadyInstalled();
+["standalone", "fullscreen", "minimal-ui"].forEach((mode) => {
+  const mq = window.matchMedia("(display-mode: " + mode + ")");
+  const onChange = () => { if (mq.matches) { appInstalled = true; deferredInstall = null; updateInstallButton(); } };
+  if (mq.addEventListener) mq.addEventListener("change", onChange);
+  else if (mq.addListener) mq.addListener(onChange);
 });
-$("btnInstall").onclick = async () => {
-  if (!deferredInstall) return;
-  deferredInstall.prompt();
-  await deferredInstall.userChoice.catch(() => {});
+window.addEventListener("beforeinstallprompt", async (e) => {
+  e.preventDefault();
+  if (await checkAlreadyInstalled()) return; // já instalado: não oferece de novo
+  deferredInstall = e;
+  updateInstallButton();
+});
+btnInstall.onclick = async () => {
+  if (appInstalled || runningAsApp() || (await checkAlreadyInstalled())) {
+    btnInstall.hidden = true;
+    toast("O app já está instalado 😊 Abra pelo ícone do Pedro Jorge na tela inicial.");
+    return;
+  }
+  if (!deferredInstall) {
+    btnInstall.hidden = true;
+    toast("Para instalar, use o menu do navegador: ⋮ → Instalar app (ou Compartilhar → Adicionar à Tela de Início).");
+    return;
+  }
+  const promptEvent = deferredInstall;
   deferredInstall = null;
-  $("btnInstall").hidden = true;
+  btnInstall.hidden = true;
+  promptEvent.prompt();
+  const choice = await promptEvent.userChoice.catch(() => null);
+  if (choice && choice.outcome === "accepted") appInstalled = true;
+  updateInstallButton();
 };
-window.addEventListener("appinstalled", () => { $("btnInstall").hidden = true; });
+window.addEventListener("appinstalled", () => {
+  appInstalled = true;
+  deferredInstall = null;
+  updateInstallButton();
+  toast("App instalado! 🎉 Abra pelo ícone do Pedro Jorge na tela inicial.");
+});
 
 loadLocal(); render(); pull();
 setInterval(pull, 5000);
