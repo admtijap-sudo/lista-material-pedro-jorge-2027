@@ -1,0 +1,32 @@
+{
+  "background_color": "#eef4fa",
+  "description": "Lista de material escolar do Pedro Jorge – 1º Ano 2027, compartilhada com a família.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Lista do Pedro Jorge",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "Pedro Jorge",
+  "start_url": "/",
+  "theme_color": "#123a6d"
+}

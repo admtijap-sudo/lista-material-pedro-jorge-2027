@@ -172,8 +172,8 @@ export default async function handler(req, res) {
         by: "",
       });
     } else if (body.type === "reset") {
-      const blobs = await listAll(PREFIX);
-      if (blobs.length) await del(blobs.map((b) => b.url));
+      // Reset removido a pedido da família: nada pode apagar as marcações.
+      return res.status(403).json({ error: "reset disabled" });
     } else {
       return res.status(400).json({ error: "invalid operation" });
     }
