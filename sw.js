@@ -2,7 +2,7 @@
 // Cacheia só o "app shell" (página, manifest e ícones) para abrir rápido e
 // funcionar offline. O estado (/api/state) NUNCA é cacheado: marcações
 // vêm sempre da rede, para ninguém ver lista desatualizada.
-const CACHE = "lista-pedro-jorge-v3";
+const CACHE = "lista-pedro-jorge-v4";
 const SHELL = [
   "/",
   "/index.html",
