@@ -1,6 +1,6 @@
 # Lista de Material do Pedro Jorge – 1º Ano 2027
 
-App compartilhável da lista de material escolar do Pedro Jorge (1º ano, Colégio Educare, início das aulas em 25/01/2027), para a família e amigos marcarem o que já foi comprado.
+App compartilhável da lista de material escolar do Pedro Jorge (1º ano, Colégio Educare, início das aulas em 18/01/2027), para a família e amigos marcarem o que já foi comprado.
 
 - 62 itens: 28 de material do aluno + 34 de uso coletivo (a mochila ficou fora, ele já tem).
 - Busca, filtros (todos / falta comprar / já temos), progresso, notas por item, adicionar item extra e copiar o que falta para o WhatsApp.
